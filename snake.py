@@ -10,7 +10,7 @@ SNAKE_HEAD_COLOR = (120, 255, 120)
 FOOD_COLOR = (255, 0, 0)
 WHITE = (255, 255, 255)
 APPLES_PER_SHRINK = 5
-# Stop shrinking once the play area is 10x10 cells, so it never disappears
+# The maximum border is the largest multiple of CELL_SIZE that fits in the screen, minus 10 cells on each side.
 MAX_BORDER = (SCREEN_SIZE - 10 * CELL_SIZE) // 2
 
 screen = pygame.display.set_mode((SCREEN_SIZE, SCREEN_SIZE))
@@ -19,7 +19,7 @@ clock = pygame.time.Clock()
 font = pygame.font.Font(None, 36)
 big_font = pygame.font.Font(None, 74)
 
-
+# The snake is represented as a list of (x, y) tuples, where each tuple is the top-left corner of a cell.
 def target_border():
     """How far in the border *should* be, based on apples eaten."""
     return min((apples // APPLES_PER_SHRINK) * CELL_SIZE, MAX_BORDER)
@@ -41,7 +41,7 @@ def inside(x, y, b):
 
 
 def reset_game():
-    # "global" lets this function change the variables defined outside it
+    # Reset all the game state variables to start a new game.
     global snake_body, direction, next_direction, border, apples, food, game_over, message
     snake_body = [(300, 300), (280, 300), (260, 300)]
     direction = (1, 0)       # the way the snake moved last frame
@@ -63,8 +63,8 @@ while running:
             if game_over:
                 if event.key == pygame.K_SPACE:
                     reset_game()
-            # Compare against the direction we actually moved, so two quick
-            # presses in one frame can't turn the snake back into itself.
+            #  Change the snake's direction, but don't allow it to reverse into itself.
+           
             elif event.key == pygame.K_UP and direction[1] == 0:
                 next_direction = (0, -1)
             elif event.key == pygame.K_DOWN and direction[1] == 0:
@@ -93,8 +93,8 @@ while running:
             else:
                 snake_body.pop()
 
-            # Shrink the border one step, but only once the whole snake is
-            # inside the new edge, so it never closes in on top of you.
+            # If the snake is completely inside the new border, move the border in by one cell. This ensures that the snake is always
+            # able to move, and that the border only shrinks when the snake is ready for it.
             if border < target_border():
                 if all(inside(x, y, border + CELL_SIZE) for x, y in snake_body):
                     border += CELL_SIZE
