@@ -31,6 +31,16 @@ Sprint 1 Review:
 It took me a bit to get pygame working again, but other than that smooth sailing for the first sprint. 
 
 Sprint 2 plan: 
-[ ] Build the starting window for the game show where the player enters their name
-[ ] Create Host Dialogue
-[ ] Import snake and pong code to help with project. 
+[x] Build the starting window for the game show where the player enters their name. 
+[x] Create Host Dialogue. 
+[x] Import snake code to help with project. # pong was deleted and will be replaced with a quiz game. 
+
+Sprint 2 Review: 
+
+I succesfully built the code and had minimal issues with the first few milestones, however creating the host dialogue and then programming that file to go to main.py was a bit of a challenge. I overcame it and everything else went smoothly. 
+
+Sprint 3 plan: 
+[ ] Build the base of the quiz game.
+[ ] Build answer boxes. 
+[ ] Make timer system, with viewable clock. 
+[ ] Make host dialogue sync to the time you get. 
