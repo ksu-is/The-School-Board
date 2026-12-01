@@ -29,7 +29,3 @@ def get_host_line(situation, name):
     else:
         return "Invalid situation."
 
-if __name__ == "__main__":
-        print(get_host_line("welcome", "Connor"))
-        print(get_host_line("incorrect", "Connor"))
-        print(get_host_line("too_slow", "Connor"))
