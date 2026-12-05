@@ -1,5 +1,6 @@
 import pygame
 from hostdialogue import HOST_LINES, get_host_line
+from questions import parse_notes, make_question_pairs, DEFAULT_QUESTIONS_PAIRINGS
 pygame.init() 
 WIDTH = 900
 HEIGHT = 600
@@ -16,6 +17,8 @@ title_font = pygame.font.Font(None, 90)
 small_font = pygame.font.Font(None, 40)
 medium_font = pygame.font.Font(None, 60)
 host_message = ""
+pairs = []
+paste_message = "Copy and paste your notes here, then press Cmd+V to paste."
 
 player_name = "" #start with an empty string for the player's name
 
