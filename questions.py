@@ -30,7 +30,6 @@ def make_question_pairs(pairs):
     return definition, right_term, choices
 
 if __name__ == "__main__":
-    # Example usage
     notes_text = """Mitochondria: The powerhouse of the cell, responsible for producing energy.
 Nucleus: The organelle that contains the cell's genetic material.
 Ribosome: The organelle responsible for protein synthesis.
