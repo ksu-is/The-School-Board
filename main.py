@@ -30,9 +30,15 @@ screen_state = "School Board Start Menu"
 score = 0
 question_number = 0
 TOTAL_QUESTIONS = 5
+QUIZ_TIME = 180 
+BONUS_EVERY = 5
+quiz_start_time = 0
+seconds_remaining = QUIZ_TIME
+correct_count = 0
 current_definition = ""
 current_answer = ""
 current_choices = []
+
 
 answer_boxes = [
     pygame.Rect(100, 260, 330, 90),
@@ -78,20 +84,20 @@ while running:
                     if selected_answer == current_answer:
                         score += 100
                         host_message = get_host_line("correct", player_name)
-                    else:
-                        host_message = get_host_line("incorrect", player_name) + "It was " + current_answer + "."
-                        question_number += 1
-                        if question_number == 3:
+                        correct_count += 1
+                        if correct_count % BONUS_EVERY == 0:     
+                            before_bonus = pygame.time.get_ticks()
                             bonus = play_snake_bonus(screen, clock)
                             if bonus is None:
                                 running = False
                             else:
-                                score += bonus 
-                                host_message += " You earned " + str(bonus) + " bonus points!"
-                    if question_number >= TOTAL_QUESTIONS:
-                            screen_state = "results"
-                    else: 
-                        start_new_question()
+                                score += bonus
+                                host_message = "BONUS ROUND OVER! You earned " + str(bonus) + " bonus points!"
+                            quiz_start_time += pygame.time.get_ticks() - before_bonus
+                    else:
+                        host_message = get_host_line("incorrect", player_name) + " It was " + current_answer + "."
+                    question_number += 1
+                    start_new_question()
         if event.type == pygame.KEYDOWN:
             if screen_state == "School Board Start Menu" and event.key == pygame.K_RETURN:
                 screen_state = "School Board Game Menu"
@@ -114,6 +120,8 @@ while running:
                         score = 0
                         question_number = 0
                         host_message = ""
+                        correct_count = 0
+                        quiz_start_time = pygame.time.get_ticks()
                         start_new_question()
                     else:
                         paste_message = "You need at least 4 pairs to play!"
@@ -131,8 +139,11 @@ while running:
                     screen_state = "host"  # Move on only if the name isn't empty
                     host_message = get_host_line("welcome", player_name)
 
-    screen.fill(BACKGROUND)
-        
+    if screen_state == "quiz":
+        seconds_left = QUIZ_TIME - (pygame.time.get_ticks() - quiz_start_time) // 1000
+        if seconds_left <= 0:
+            screen_state = "results"
+
     screen.fill(BACKGROUND)
     if screen_state == "School Board Start Menu":
         draw_text_centered("THE SCHOOL BOARD", title_font, PINK, 200)
@@ -165,8 +176,9 @@ while running:
             draw_text_centered(term + " - " + definition[:40], small_font, CYAN, 310 + i * 40)
         draw_text_centered("Cmd+V paste  |  S = sample notes  |  ENTER = play", small_font, WHITE, 540)
     elif screen_state == "quiz":
-        draw_text_centered("Attempt " + str(question_number + 1) + " of " + str(TOTAL_QUESTIONS)
-                           + "     Score: " + str(score), small_font, PINK, 40)
+        draw_text_centered("Attempt " + str(question_number + 1) + "     Score: " + str(score)
+             + "     Time: " + str(seconds_left // 60) + ":" + str(seconds_left % 60).zfill(2),
+             small_font, PINK, 40)
         for i, line in enumerate(wrap_text(current_definition, small_font, 760)):
             draw_text_centered(line, small_font, WHITE, 110 + i * 40)
         for i, box in enumerate(answer_boxes):
