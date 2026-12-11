@@ -1,6 +1,7 @@
 import pygame
 from hostdialogue import HOST_LINES, get_host_line
 from questions import parse_notes, make_question_pairs, DEFAULT_QUESTIONS_PAIRINGS
+from snake_bonus import play_snake_bonus
 pygame.init() 
 WIDTH = 900
 HEIGHT = 600
@@ -80,6 +81,13 @@ while running:
                     else:
                         host_message = get_host_line("incorrect", player_name) + "It was " + current_answer + "."
                         question_number += 1
+                        if question_number == 3:
+                            bonus = play_snake_bonus(screen, clock)
+                            if bonus is None:
+                                running = False
+                            else:
+                                score += bonus 
+                                host_message += " You earned " + str(bonus) + " bonus points!"
                     if question_number >= TOTAL_QUESTIONS:
                             screen_state = "results"
                     else: 
@@ -157,7 +165,7 @@ while running:
             draw_text_centered(term + " - " + definition[:40], small_font, CYAN, 310 + i * 40)
         draw_text_centered("Cmd+V paste  |  S = sample notes  |  ENTER = play", small_font, WHITE, 540)
     elif screen_state == "quiz":
-        draw_text_centered("Question " + str(question_number + 1) + " of " + str(TOTAL_QUESTIONS)
+        draw_text_centered("Attempt " + str(question_number + 1) + " of " + str(TOTAL_QUESTIONS)
                            + "     Score: " + str(score), small_font, PINK, 40)
         for i, line in enumerate(wrap_text(current_definition, small_font, 760)):
             draw_text_centered(line, small_font, WHITE, 110 + i * 40)
