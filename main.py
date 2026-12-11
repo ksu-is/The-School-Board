@@ -26,6 +26,23 @@ max_name_length = 20 #maximum length for the player's name
 
 screen_state = "School Board Start Menu"
 
+score = 0
+question_number = 0
+TOTAL_QUESTIONS = 5
+current_definition = ""
+current_answer = ""
+current_choices = []
+
+answer_boxes = [
+    pygame.Rect(100, 260, 330, 90),
+    pygame.Rect(470, 260, 330, 90),
+    pygame.Rect(100, 380, 330, 90),
+    pygame.Rect(470, 380, 330, 90),
+]
+def start_new_question():
+    global current_definition, current_answer, current_choices
+    current_definition, current_answer, current_choices = make_question_pairs(pairs)
+pygame
 def draw_text_centered(text, font, color, y):
     text_image = font.render(text, True, color)
     text_rect = text_image.get_rect(center=(WIDTH // 2, y))
@@ -51,21 +68,50 @@ def wrap_text(text, font, max_width):
 running = True
 while running:
     for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+
+        if event.type == pygame.KEYDOWN:
+            if screen_state == "School Board Start Menu" and event.key == pygame.K_RETURN:
+                screen_state = "School Board Game Menu"
+            # Host screen: ENTER moves on to pasting notes
+            elif screen_state == "host" and event.key == pygame.K_RETURN:
+                screen_state = "paste"
+            elif screen_state == "paste":
+                # Cmd+V on a Mac (Ctrl+V on Windows)
+                command_held = event.mod & (pygame.KMOD_META | pygame.KMOD_CTRL)
+                if event.key == pygame.K_v and command_held:
+                    pasted_text = pygame.scrap.get_text() or ""
+                    pairs = parse_notes(pasted_text)
+                    paste_message = "Found " + str(len(pairs)) + " pairs!"
+                elif event.key == pygame.K_s:
+                    pairs = DEFAULT_QUESTIONS_PAIRINGS
+                    paste_message = "Loaded the sample notes."
+                elif event.key == pygame.K_RETURN:
+                    if len(pairs) >= 4:      # 1 right answer + 3 wrong ones
+                        screen_state = "quiz"
+                        score = 0
+                        question_number = 0
+                        host_message = ""
+                        start_new_question()
+                    else:
+                        paste_message = "You need at least 4 pairs to play!"
+            elif screen_state == "results" and event.key == pygame.K_RETURN:
+                screen_state = "paste"
+
         if screen_state == "School Board Game Menu":
             if event.type == pygame.TEXTINPUT:
-                if len(player_name) < max_name_length and len(player_name) < 20:  # Check if the name is less than 20 characters
+                if len(player_name) < max_name_length:
                     player_name += event.text
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_BACKSPACE:
                     player_name = player_name[:-1]
                 elif event.key == pygame.K_RETURN and player_name.strip() != "":
-                    screen_state = "host" # Move to the next screen only if the name is not empty
-                    host_message = get_host_line("welcome", player_name)  # Get the host message for the welcome situation
-        if event.type == pygame.QUIT:
-            running = False
-        if event.type == pygame.KEYDOWN:
-            if screen_state == "School Board Start Menu" and event.key == pygame.K_RETURN:
-                screen_state = "School Board Game Menu"
+                    screen_state = "host"  # Move on only if the name isn't empty
+                    host_message = get_host_line("welcome", player_name)
+
+    screen.fill(BACKGROUND)
+        
     screen.fill(BACKGROUND)
     if screen_state == "School Board Start Menu":
         draw_text_centered("THE SCHOOL BOARD", title_font, PINK, 200)
@@ -90,7 +136,15 @@ while running:
            draw_text_centered(line, small_font, CYAN, host_box.top + 20 + i * 40)
 
            draw_text_centered("Press ENTER to Continue", small_font, CYAN, host_box.bottom + 40)
-
+    elif screen_state == "paste":
+        draw_text_centered("Load your study notes", medium_font, PINK, 100)
+        draw_text_centered("Format: Term: definition  (one per line)", small_font, CYAN, 160)
+        draw_text_centered(paste_message, small_font, WHITE, 250)
+        for i, (term, definition) in enumerate(pairs[:5]):
+            draw_text_centered(term + " - " + definition[:40], small_font, CYAN, 310 + i * 40)
+        draw_text_centered("Cmd+V paste  |  S = sample notes  |  ENTER = play", small_font, WHITE, 540)
+    elif screen_state == "quiz":
+        draw_text_centered("Quiz coming soon!", medium_font, WHITE, 300)
     pygame.display.flip()
     clock.tick(60)
 pygame.quit()
