@@ -70,7 +70,20 @@ while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
-
+        if screen_state == "quiz" and event.type == pygame.MOUSEBUTTONDOWN:
+            for i, box in enumerate(answer_boxes):
+                if box.collidepoint(event.pos):
+                    selected_answer = current_choices[i]
+                    if selected_answer == current_answer:
+                        score += 100
+                        host_message = get_host_line("correct", player_name)
+                    else:
+                        host_message = get_host_line("incorrect", player_name) + "It was " + current_answer + "."
+                        question_number += 1
+                    if question_number >= TOTAL_QUESTIONS:
+                            screen_state = "results"
+                    else: 
+                        start_new_question()
         if event.type == pygame.KEYDOWN:
             if screen_state == "School Board Start Menu" and event.key == pygame.K_RETURN:
                 screen_state = "School Board Game Menu"
@@ -144,7 +157,20 @@ while running:
             draw_text_centered(term + " - " + definition[:40], small_font, CYAN, 310 + i * 40)
         draw_text_centered("Cmd+V paste  |  S = sample notes  |  ENTER = play", small_font, WHITE, 540)
     elif screen_state == "quiz":
-        draw_text_centered("Quiz coming soon!", medium_font, WHITE, 300)
+        draw_text_centered("Question " + str(question_number + 1) + " of " + str(TOTAL_QUESTIONS)
+                           + "     Score: " + str(score), small_font, PINK, 40)
+        for i, line in enumerate(wrap_text(current_definition, small_font, 760)):
+            draw_text_centered(line, small_font, WHITE, 110 + i * 40)
+        for i, box in enumerate(answer_boxes):
+            pygame.draw.rect(screen, CYAN, box, 3, border_radius=12)
+            term_image = small_font.render(current_choices[i], True, WHITE)
+            screen.blit(term_image, term_image.get_rect(center=box.center))    
+        for i, line in enumerate(wrap_text(host_message, small_font, 800)):
+            draw_text_centered(line, small_font, CYAN, 510 + i * 35)
+    elif screen_state == "results":
+        draw_text_centered("ROUND OVER!", title_font, PINK, 200)
+        draw_text_centered("Final score: " + str(score), medium_font, WHITE, 300)   
+        draw_text_centered("Press ENTER to play again", small_font, CYAN, 450)
     pygame.display.flip()
     clock.tick(60)
 pygame.quit()
